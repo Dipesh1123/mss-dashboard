@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Excel lock files, if the source folders ever get committed alongside
+~$*.xlsx
+.DS_Store
+Thumbs.db

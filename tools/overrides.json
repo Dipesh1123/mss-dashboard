@@ -1,0 +1,14 @@
+{
+  "_comment": "Hand-maintained corrections applied by build_data.py. Keyed by folder or '<folder>/<filename>' so fixes survive re-runs. Add entries here rather than editing the source workbooks or the generated mss.json.",
+
+  "_municipalities_comment": "The municipality normally comes from the folder name; override it here to control the published spelling. These workbooks are Silichong Rural Municipality — Bala, Sisuwakhola, Yaphu and Mangtewa are 4 of its 5 wards (the fifth is Tamku). They were originally filed under a folder named CHICHILA, which is a different rural municipality. The municipality's own website (silichongmun.gov.np) romanises सिलीचोङ as 'Silichong'; change the value below if the office prefers another spelling.",
+  "municipalities": {
+    "SILINGCHONG MSS": "Silichong"
+  },
+
+  "facility_names": {
+    "SILINGCHONG MSS/MSS Mangtewa जेठ २०८३.xlsx": "Mangtewa Health Post",
+    "CHAINPUR MSS/MSS-Data-Entry-excel-sheet-_-HP-MSS-2_1.xlsx": "Banesor Health Post",
+    "CHAINPUR MSS/HP MSS Tool_excel sheet -May 20201.xlsx": "Siddhakali Health Post"
+  }
+}
