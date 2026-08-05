@@ -15,11 +15,11 @@ pip install -r tools/requirements.txt
 python tools/build_data.py --verify
 ```
 
-Then open `site/index.html` (or `site/standalone.html`) in a browser. Nothing
+Then open `docs/index.html` (or `docs/standalone.html`) in a browser. Nothing
 needs to be served — but if you prefer:
 
 ```bash
-cd site && python -m http.server 8000     # http://localhost:8000
+cd docs && python -m http.server 8000     # http://localhost:8000
 ```
 
 ## Adding a new municipality or facility
@@ -47,13 +47,13 @@ there first.
 ```
 tools/build_data.py     the converter — the only thing that reads Excel
 tools/overrides.json    hand-fixes for facility names (survives re-runs)
-site/index.html         the page
-site/assets/            style.css, app.js
-site/data/mss.json      GENERATED — plain data export, for reuse
-site/data/bundle.js     GENERATED — what the page actually loads
-site/standalone.html    GENERATED — the whole dashboard as one file
-site/data/i18n.json     EDIT THIS — UI strings, section and area names
-site/data/std_en.json   EDIT THIS — English text for individual standards
+docs/index.html         the page
+docs/assets/            style.css, app.js
+docs/data/mss.json      GENERATED — plain data export, for reuse
+docs/data/bundle.js     GENERATED — what the page actually loads
+docs/standalone.html    GENERATED — the whole dashboard as one file
+docs/data/i18n.json     EDIT THIS — UI strings, section and area names
+docs/data/std_en.json   EDIT THIS — English text for individual standards
 ```
 
 Files marked GENERATED are overwritten on every build — don't hand-edit them.
@@ -102,7 +102,7 @@ silently shifting scores.
   The dashboard reproduces that marking (an asterisk on the area, plus a footnote
   quoting the template) and otherwise displays the number as recorded. Nothing is
   reordered or re-weighted on account of it. Which areas carry the marking is set
-  by `conditional_areas` in `site/data/i18n.json`.
+  by `conditional_areas` in `docs/data/i18n.json`.
 
 - **Not every standard was assessed everywhere.** Blank cells are kept as
   "not recorded" (`–`) rather than counted as zero, and the count is shown on each
@@ -127,7 +127,7 @@ have English text.
 > the dashboard always shows in Nepali mode. Corrections are welcome and cheap to
 > make.
 
-Translations live in `site/data/std_en.json`, keyed by the standard's code. Edit
+Translations live in `docs/data/std_en.json`, keyed by the standard's code. Edit
 and re-run the build — no code changes needed:
 
 ```json
@@ -184,7 +184,7 @@ git remote add origin https://github.com/<you>/<repo>.git
 git push -u origin main
 ```
 
-In the repo: **Settings → Pages → Source: `main`, folder `/site`**.
+In the repo: **Settings → Pages → Source: `main`, folder `/docs`**.
 
 ### Linking from ho.sankhuwasabha.koshi.gov.np
 
@@ -194,7 +194,7 @@ not host custom applications. Two workable routes:
 1. **Link out** — add a menu item or content link pointing at the GitHub Pages
    URL. Simplest and most reliable.
 2. **Embed** — if the page builder accepts a custom HTML block, embed the
-   Pages URL in an `<iframe>`. `site/standalone.html` is a single self-contained
+   Pages URL in an `<iframe>`. `docs/standalone.html` is a single self-contained
    file if an upload is easier than an iframe.
 
 ## Design notes

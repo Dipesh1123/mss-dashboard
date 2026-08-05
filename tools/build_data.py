@@ -480,7 +480,9 @@ def main() -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=here.parent.parent,
                         help="folder containing the '<NAME> MSS' directories")
-    parser.add_argument("--out", type=Path, default=here.parent / "site" / "data" / "mss.json")
+    # The site lives in docs/ because GitHub Pages only serves a branch from
+    # the repo root or from /docs — no other folder is accepted.
+    parser.add_argument("--out", type=Path, default=here.parent / "docs" / "data" / "mss.json")
     parser.add_argument("--overrides", type=Path, default=here / "overrides.json")
     parser.add_argument("--verify", action="store_true",
                         help="cross-check against Summary Page totals; exit 1 on drift")
