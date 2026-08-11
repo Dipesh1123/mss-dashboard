@@ -204,39 +204,58 @@ def build_taxonomy(path: Path) -> tuple[list[dict], list[dict]]:
 # per-facility parsing
 # --------------------------------------------------------------------------
 
-def parse_ad_date(value) -> str | None:
-    """Dates appear as datetimes, Excel serials, `20/02/2026`, `19-02-083`, or 0.
+# Bikram Sambat runs ~57 years ahead of the Gregorian calendar, so a four-digit
+# year above this is BS, not AD. Today's dates are ~2026 AD / ~2083 BS.
+BS_YEAR_FLOOR = 2060
 
-    Returns ISO `YYYY-MM-DD`, or None when genuinely absent — never a guess.
+
+def parse_written_date(value) -> tuple[str | None, str | None]:
+    """Parse whatever the `Date of Assessment` cell holds into `(ad, bs)`.
+
+    Across these workbooks that cell has held a real datetime, an Excel serial,
+    `20/02/2026` (AD), `19/02/2083` (Bikram Sambat), `19-02-083` (BS with the
+    century dropped) and plain `0`. Writing a BS date into the AD field would put
+    assessments 57 years in the future, so the calendar is decided by the year.
+
+    Returns ISO strings, or None where the value is genuinely absent — never a guess.
     """
     if value in (None, 0, ""):
-        return None
+        return None, None
     if isinstance(value, dt.datetime):
-        return value.date().isoformat()
+        return value.date().isoformat(), None
     if isinstance(value, dt.date):
-        return value.isoformat()
+        return value.isoformat(), None
     if isinstance(value, (int, float)):
         if value <= 0:
-            return None
+            return None, None
         # Excel serial, 1900 date system (with its leap-year quirk).
-        return (dt.date(1899, 12, 30) + dt.timedelta(days=int(value))).isoformat()
+        return (dt.date(1899, 12, 30) + dt.timedelta(days=int(value))).isoformat(), None
 
-    text = norm(value)
+    text = ascii_digits(norm(value))
     if not text:
-        return None
+        return None, None
+
     for pattern, order in (
-        (r"(\d{1,2})[/-](\d{1,2})[/-](\d{4})", "dmy"),
+        (r"(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})", "dmy"),
         (r"(\d{4})[/-](\d{1,2})[/-](\d{1,2})", "ymd"),
     ):
         match = re.fullmatch(pattern, text)
-        if match:
-            a, b, c = (int(g) for g in match.groups())
-            day, month, year = (a, b, c) if order == "dmy" else (c, b, a)
-            try:
-                return dt.date(year, month, day).isoformat()
-            except ValueError:
-                return None
-    return None  # e.g. "19-02-083" — ambiguous BS/AD, not worth guessing
+        if not match:
+            continue
+        a, b, c = (int(g) for g in match.groups())
+        day, month, year = (a, b, c) if order == "dmy" else (c, b, a)
+        # `19-02-083` is 2083 BS with the leading digit dropped.
+        if year < 100:
+            year += 2000
+        if not (1 <= month <= 12 and 1 <= day <= 32):
+            return None, None
+        if year >= BS_YEAR_FLOOR:
+            return None, f"{year:04d}-{month:02d}-{day:02d}"
+        try:
+            return dt.date(year, month, day).isoformat(), None
+        except ValueError:
+            return None, None
+    return None, None
 
 
 def parse_bs_date(day, month, year) -> str | None:
@@ -265,11 +284,21 @@ def parse_event(value) -> int | None:
 
 
 def clean_name(value) -> str | None:
-    """Strip the `Name Of Institution- ` prefix some workbooks leave in place."""
+    """Normalise the facility name typed into the workbook's Summary Page.
+
+    Different assessors leave different label prefixes in the cell
+    (`Name Of Institution- `, `Health Post Name: `) and abbreviate the facility
+    type, so names are unified here rather than corrected file by file.
+    """
     text = norm(value)
     if not text:
         return None
-    text = re.sub(r"^name\s*of\s*institution\s*[-:]\s*", "", text, flags=re.I)
+    text = re.sub(
+        r"^\s*(?:name\s*of\s*(?:the\s*)?institution|health\s*post\s*name|institution\s*name)"
+        r"\s*[-:]\s*", "", text, flags=re.I)
+    # "Diding HP" and "Bala Health Post" should not sit side by side in a list.
+    text = re.sub(r"\bH\.?\s?P\.?\b", "Health Post", text, flags=re.I)
+    text = re.sub(r"\s+", " ", text).strip()
     return " ".join(w.capitalize() if w.islower() or w.isupper() else w
                     for w in text.split())
 
@@ -361,13 +390,19 @@ def parse_facility(path: Path, municipality: str, standards: list[dict]) -> dict
     area_rollups, section_rollups = read_summary_rollups(summary)
     scores = {s["key"]: s["score"] for s in own_standards}
 
+    # The three separate BS cells are the intended source; fall back to a BS date
+    # written into the AD cell, which several workbooks do.
+    date_ad, date_bs_from_ad = parse_written_date(summary["B4"].value)
+    date_bs = parse_bs_date(summary["D4"].value, summary["E4"].value,
+                            summary["F4"].value) or date_bs_from_ad
+
     facility = {
         "id": slugify(name),
         "name": name,
         "municipality": municipality,
         "province": norm(summary["B2"].value),
-        "date_ad": parse_ad_date(summary["B4"].value),
-        "date_bs": parse_bs_date(summary["D4"].value, summary["E4"].value, summary["F4"].value),
+        "date_ad": date_ad,
+        "date_bs": date_bs,
         "event": parse_event(summary["B6"].value),
         "event_label": norm(summary["B6"].value),
         "assessor": norm(summary["B8"].value),

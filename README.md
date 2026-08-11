@@ -4,7 +4,7 @@ A bilingual (नेपाली / English) web dashboard for the **Minimum Servi
 assessments of health posts. It reads the MSS Excel workbooks in the folders
 beside this one and publishes them as a static site — no server, no database.
 
-Currently covering **9 health posts** across Chainpur and Silichong.
+Currently covering **11 health posts** across Chainpur, Chichila and Silichong.
 
 ---
 
@@ -25,7 +25,7 @@ cd docs && python -m http.server 8000     # http://localhost:8000
 ## Adding a new municipality or facility
 
 1. Put the workbooks in a folder named `<MUNICIPALITY> MSS/` alongside
-   `CHAINPUR MSS/` and `SILINGCHONG MSS/`.
+   `CHAINPUR MSS/`, `chichila MSS/` and `SILINGCHONG MSS/`.
 2. Re-run `python tools/build_data.py --verify`.
 
 No code changes needed — the municipality is taken from the folder name and the
@@ -98,7 +98,9 @@ silently shifting scores.
 - **A `0` for Laboratory (2.6) or Birthing Centre (2.5) may mean the facility does
   not offer that service.** This is the MSS template's own framing — area 2.6 reads
   *(प्रयोगशाला भएका संस्थाको लागि)*, "for institutions that have a laboratory", and
-  2.5 is marked `**`. Six of the nine facilities score 0/28 on Laboratory.
+  2.5 is marked `**`. Six of the eleven facilities score 0/28 on Laboratory
+  (Sisuwakhola, Mangtewa, Nundhaki, Yaphu, Banesor, Siddhapokhari); none score 0
+  on Birthing Centre.
   The dashboard reproduces that marking (an asterisk on the area, plus a footnote
   quoting the template) and otherwise displays the number as recorded. Nothing is
   reordered or re-weighted on account of it. Which areas carry the marking is set
