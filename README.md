@@ -4,7 +4,8 @@ A bilingual (नेपाली / English) web dashboard for the **Minimum Servi
 assessments of health posts. It reads the MSS Excel workbooks in the folders
 beside this one and publishes them as a static site — no server, no database.
 
-Currently covering **11 health posts** across Chainpur, Chichila and Silichong.
+Currently covering **18 facilities** across five municipalities — Chainpur,
+Chichila, Silichong, Panchkhapan and Makalu.
 
 ---
 
@@ -24,19 +25,27 @@ cd docs && python -m http.server 8000     # http://localhost:8000
 
 ## Adding a new municipality or facility
 
-1. Put the workbooks in a folder named `<MUNICIPALITY> MSS/` alongside
-   `CHAINPUR MSS/`, `chichila MSS/` and `SILINGCHONG MSS/`.
+1. Put the workbooks in a folder named for the municipality, alongside
+   `CHAINPUR MSS/`, `Panchkhapan/`, `makalu/` and the rest. A trailing ` MSS` in
+   the folder name is stripped and case is normalised, so `SILINGCHONG MSS` and
+   `makalu` both work.
 2. Re-run `python tools/build_data.py --verify`.
 
 No code changes needed — the municipality is taken from the folder name and the
 facility name from each workbook's Summary Page. `--verify` will tell you
 immediately if a workbook does not reconcile.
 
+A workbook that leaves a scored row's max-score cell blank (four of the Makalu
+2nd-round files do this on standard 2.1.4.1) is still parsed correctly — the
+authoritative max comes from the reference taxonomy.
+
 **Naming, and why `tools/overrides.json` exists.** Folder names and the names
 typed into the workbooks are not always the published form. Two corrections are
 active today: the `SILINGCHONG MSS` folder publishes as **Silichong** (the
-romanization used by the municipality's own site, silichongmun.gov.np), and three
-facilities are renamed from what their Summary Page says. Put such fixes in
+romanization used by the municipality's own site, silichongmun.gov.np), and seven
+facilities are renamed from what their Summary Page says — four of the five Makalu
+workbooks were copied from one file and never had their name cell (B3) updated, so
+the real facility is taken from the assessor column instead. Put such fixes in
 `overrides.json` rather than renaming source folders or editing workbooks —
 **note that the override keys include the folder name, so renaming a source folder
 silently disables its overrides.** If a name looks wrong after a rename, check
@@ -98,9 +107,9 @@ silently shifting scores.
 - **A `0` for Laboratory (2.6) or Birthing Centre (2.5) may mean the facility does
   not offer that service.** This is the MSS template's own framing — area 2.6 reads
   *(प्रयोगशाला भएका संस्थाको लागि)*, "for institutions that have a laboratory", and
-  2.5 is marked `**`. Six of the eleven facilities score 0/28 on Laboratory
-  (Sisuwakhola, Mangtewa, Nundhaki, Yaphu, Banesor, Siddhapokhari); none score 0
-  on Birthing Centre.
+  2.5 is marked `**`. Nine of the eighteen facilities score 0/28 on Laboratory
+  (Sisuwakhola, Pawakhola, Lingling, Mangtewa, Thange, Nundhaki, Yaphu, Banesor,
+  Siddhapokhari); none score 0 on Birthing Centre.
   The dashboard reproduces that marking (an asterisk on the area, plus a footnote
   quoting the template) and otherwise displays the number as recorded. Nothing is
   reordered or re-weighted on account of it. Which areas carry the marking is set
@@ -108,7 +117,7 @@ silently shifting scores.
 
 - **Not every standard was assessed everywhere.** Blank cells are kept as
   "not recorded" (`–`) rather than counted as zero, and the count is shown on each
-  facility page. Siddhapokhari has 41 and Mangtewa 20.
+  facility page. Siddhapokhari has 41, Thange 32 and Mangtewa 20.
 - **Assessment dates and rounds are inconsistent in the source files.** Some
   workbooks record `5th`/`6th`, others just `MSS`; some date cells are blank or
   hold the placeholder `दिन महिना साल`. Missing values are shown as missing, never

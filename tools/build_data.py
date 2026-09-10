@@ -163,7 +163,7 @@ def parse_standards_sheet(sheet) -> tuple[list[dict], list[dict]]:
                 "section": current_area.split(".")[0],
                 "name_ne": col_a,
             })
-        elif isinstance(max_score, (int, float)):
+        elif isinstance(max_score, (int, float)) or isinstance(score, (int, float)):
             code = ascii_digits(col_b) if is_code(col_b) else leading_code(col_a)
             if code:
                 seen[code] = seen.get(code, 0) + 1
@@ -174,7 +174,11 @@ def parse_standards_sheet(sheet) -> tuple[list[dict], list[dict]]:
                     "code_ne": col_b or code,
                     "area": current_area,
                     "text_ne": col_c or col_a,
-                    "max": int(max_score),
+                    # A scored row whose max-score cell is blank is still a real
+                    # standard — the four 2nd-round Makalu workbooks leave 2.1.4.1's
+                    # max empty. The authoritative max comes from the reference
+                    # taxonomy anyway, so None here is harmless.
+                    "max": int(max_score) if isinstance(max_score, (int, float)) else None,
                     # Blank or #REF! means "not scored", which is not the same as 0.
                     "score": int(score) if isinstance(score, (int, float)) else None,
                 })
@@ -534,7 +538,7 @@ def main() -> int:
     reference = sources[0][0]
     areas, standards = build_taxonomy(reference)
     print(f"Taxonomy: {len(areas)} areas, {len(standards)} standards, "
-          f"{sum(s['max'] for s in standards)} points (from {reference.name})")
+          f"{sum(s['max'] or 0 for s in standards)} points (from {reference.name})")
 
     facilities = []
     failures = 0

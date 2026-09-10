@@ -6,9 +6,14 @@
     "SILINGCHONG MSS": "Silichong"
   },
 
+  "_makalu_comment": "Four of the five workbooks in the makalu folder were copied from one file and never had their Summary Page name (B3) updated — all say 'Makalu Health Post'. The real facility is recoverable from the assessor cell (B8): 'pathibhara health post', 'pawakhola health post'. Thange's B3 reads 'Health Post Name Thange BHSC'; it is a Basic Health Service Centre, not a health post. A fifth file, makalu/yaphu mss2nd.xlsx, was the same facility as Silichong's Yaphu Health Post and has been moved to makalu/_duplicate-of-silichong-yaphu/ (out of the build).",
   "facility_names": {
     "SILINGCHONG MSS/MSS Mangtewa जेठ २०८३.xlsx": "Mangtewa Health Post",
     "CHAINPUR MSS/MSS-Data-Entry-excel-sheet-_-HP-MSS-2_1.xlsx": "Banesor Health Post",
-    "CHAINPUR MSS/HP MSS Tool_excel sheet -May 20201.xlsx": "Siddhakali Health Post"
+    "CHAINPUR MSS/HP MSS Tool_excel sheet -May 20201.xlsx": "Siddhakali Health Post",
+    "makalu/pathibhara hpmss2nd.xlsx": "Pathibhara Health Post",
+    "makalu/pawakhola mss2nd.xlsx": "Pawakhola Health Post",
+    "makalu/Thange BHSC MSS.xlsx": "Thange Basic Health Service Centre",
+    "Panchkhapan/Lingling HP.xlsx": "Lingling Health Post"
   }
 }
